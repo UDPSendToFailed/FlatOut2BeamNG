@@ -30,7 +30,7 @@ def parse_dynamic_objects_bed(text):
     """Parse ALL physics keys (including nested Hinge/Joint limits & WakeupVelocity) from dynamic_objects.bed."""
     out = {}
     n = len(text)
-    pat = re.compile(r'(?m)^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\{')
+    pat = re.compile(r'(?m)^[ \t]*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\{')
     for m in pat.finditer(text):
         name = m.group(1)
         pos = m.end()
@@ -963,7 +963,7 @@ local function spawnAllClusters()
 end
 
 local function onClientStartMission(levelPath)
-  if not string.find(string.lower(levelPath or ""), "{level_name}") then return end
+  if not string.find(string.lower(levelPath or ""), "/levels/{level_name}/", 1, true) then return end
   cleanupClusters()
   spawnAllClusters()
 end
@@ -1016,7 +1016,16 @@ end
 
 local function drawStabilityTunerUI()
   local im = ui_imgui
-  if not im or not uiOpen then return end
+  if not im then return end
+  if not uiOpen then
+    im.SetNextWindowPos(im.ImVec2(12, 12), im.Cond_FirstUseEver)
+    local flags = bit.bor(im.WindowFlags_NoTitleBar, im.WindowFlags_AlwaysAutoResize, im.WindowFlags_NoSavedSettings)
+    if im.Begin("##fo2_reopen", nil, flags) then
+      if im.Button("FO2 Controls") then uiOpen = true end
+    end
+    im.End()
+    return
+  end
   im.SetNextWindowSize(im.ImVec2(360, 210), im.Cond_FirstUseEver)
   local openPtr = im.BoolPtr(uiOpen)
   if im.Begin("FlatOut 2 Track Controls", openPtr) then
@@ -1142,15 +1151,6 @@ local function onUpdate(dt)
   end
   local pPos = playerVeh:getPosition()
   updateClusterActivity(pPos)
-  for idx, st in pairs(clusterState) do
-    if st.active and not diagLogged[idx] then
-      st.age = (st.age or 0.0) + TICK_INTERVAL
-      if st.age >= 3.0 then
-        local veh = be:getObjectByID(st.vehId)
-        if veh then runClusterDiag(idx, veh, pPos, false) end
-      end
-    end
-  end
 end
 
 M.onClientStartMission = onClientStartMission

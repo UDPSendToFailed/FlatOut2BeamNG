@@ -999,7 +999,7 @@ def convert_track(track_rel, display_title=None, bfs=None, bed_info=None, out_di
             out_tex = used_tex_bfs.get(bfs_tex) if bfs_tex else None
             stage0 = {
                 'baseColorFactor': m['color'] if m['water'] else ([1, 1, 1, 1] if out_tex else m['color']),
-                'roughnessFactor': 0.15 if m['water'] else (0.85 if m['ground'] in ('ASPHALT', 'GRASS', 'GRAVEL', 'DIRT', 'CONCRETE') else 0.65),
+                'roughnessFactor': 0.15 if m['water'] else (0.85 if m['ground'] in ('ASPHALT', 'GRASS', 'GRAVEL', 'DIRT', 'DIRT_DUSTY', 'SAND', 'MUD', 'ROCK', 'CONCRETE') else 0.65),
                 'metallicFactor': 0.35 if m['ground'] == 'METAL' else 0.0,
             }
             if out_tex:
@@ -1559,7 +1559,7 @@ def convert_track(track_rel, display_title=None, bfs=None, bed_info=None, out_di
 
 def convert_all_tracks(filter_pattern=None, out_dir=None, bfs_path=None):
     t0 = time.time()
-    out_dir = os.path.abspath(out_dir or os.path.join(os.getcwd(), 'output'))
+    out_dir = os.path.abspath(out_dir or os.path.join(SCRIPT_DIR, 'output'))
     os.makedirs(out_dir, exist_ok=True)
     bfs_file = resolve_bfs_path(bfs_path)
     bfs = BFSArchive(bfs_file)
